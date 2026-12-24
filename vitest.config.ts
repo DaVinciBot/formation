@@ -19,6 +19,7 @@ export default mergeConfig(
 					'src/lib/server/auth.ts',
 					'src/lib/supabaseClient.ts',
 					'src/lib/utils.ts',
+					'src/lib/markdown.ts',
 					'src/lib/components/training/helpers/slotModal.ts',
 					'src/lib/components/training/helpers/calendar.ts',
 					'src/lib/components/training/stores/trainingCalendarFilters.ts'

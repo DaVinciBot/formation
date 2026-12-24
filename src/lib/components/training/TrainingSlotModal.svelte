@@ -27,6 +27,7 @@
 		type RegistrationSummary
 	} from '#lib/training-registrations.js';
 	import { getSupabaseBrowserClient } from '@davincibot/lib/supabase';
+	import type { renderSafeMarkdown } from '#lib/markdown.js';
 	import {
 		Armchair,
 		ArrowRight,
@@ -253,6 +254,21 @@
 	function isRegistrationBusy() {
 		return confirmLoading || isExcuseUpdating();
 	}
+
+	/**
+	 * marked + sanitize-html pèsent ~100 kB gzip : chargés à la première
+	 * ouverture de la modale plutôt qu'avec la page du calendrier.
+	 */
+	let renderMarkdown = $state<typeof renderSafeMarkdown | null>(null);
+
+	$effect(() => {
+		if (renderMarkdown || !isOpen() || !(hasDescription() || hasPrerequisites())) {
+			return;
+		}
+		void import('#lib/markdown.js').then((module) => {
+			renderMarkdown = module.renderSafeMarkdown;
+		});
+	});
 
 	$effect(() => {
 		if (!open || !slot) {
@@ -510,11 +526,13 @@
 								<MessageSquare class="size-4" />
 								<span>Description</span>
 							</div>
-							<p class="text-light-blue/90 mt-3 text-sm/5">
-								<!-- eslint-disable svelte/no-at-html-tags -->
-								{@html slot?.description ?? ''}
-								<!-- eslint-enable svelte/no-at-html-tags -->
-							</p>
+							<!-- Markdown assaini (renderSafeMarkdown) : aucune balise saisie n'est interprétée. -->
+							<div class="slot-markdown text-light-blue/90 mt-3 text-sm/5">
+								{#if renderMarkdown}
+									<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+									{@html renderMarkdown(slot?.description)}
+								{/if}
+							</div>
 						</div>
 					{/if}
 
@@ -526,11 +544,13 @@
 								<TextAlignStart class="size-4" />
 								<span>Prérequis</span>
 							</div>
-							<p class="text-light-blue/90 mt-3 text-sm/5">
-								<!-- eslint-disable svelte/no-at-html-tags -->
-								{@html slot?.prerequisites ?? ''}
-								<!-- eslint-enable svelte/no-at-html-tags -->
-							</p>
+							<!-- Markdown assaini (renderSafeMarkdown) : aucune balise saisie n'est interprétée. -->
+							<div class="slot-markdown text-light-blue/90 mt-3 text-sm/5">
+								{#if renderMarkdown}
+									<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+									{@html renderMarkdown(slot?.prerequisites)}
+								{/if}
+							</div>
 						</div>
 					{/if}
 
@@ -601,6 +621,36 @@
 />
 
 <style>
+	.slot-markdown :global(p + p),
+	.slot-markdown :global(ul),
+	.slot-markdown :global(ol),
+	.slot-markdown :global(pre),
+	.slot-markdown :global(blockquote) {
+		margin-top: 0.5rem;
+	}
+	.slot-markdown :global(ul) {
+		list-style: disc outside;
+		padding-left: 1.25rem;
+	}
+	.slot-markdown :global(ol) {
+		list-style: decimal outside;
+		padding-left: 1.25rem;
+	}
+	.slot-markdown :global(a) {
+		text-decoration: underline;
+	}
+	.slot-markdown :global(code) {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	}
+	.slot-markdown :global(pre) {
+		white-space: pre-wrap;
+	}
+	.slot-markdown :global(blockquote) {
+		border-left: 2px solid currentColor;
+		padding-left: 0.75rem;
+		opacity: 0.85;
+	}
+
 	:global(.manage_button) {
 		padding-block: 1 !important;
 		padding-inline: 3 !important;
