@@ -14,6 +14,8 @@
 	} from '#lib/components/training/helpers/slotModal.js';
 	import {
 		priorityNotice,
+		registrationClosedByPriority,
+		registrationErrorMessage,
 		waitlistLabel,
 		type SlotPriority
 	} from '#lib/components/training/helpers/priority.js';
@@ -124,8 +126,11 @@
 
 	const availability = $derived(() => buildAvailability(slot));
 
+	// formation#45 — session réservée à d'autres groupes : seule l'annulation reste.
 	const actionButtons = $derived((): ActionButton[] =>
-		buildActionButtons({ slot, registration, availability: availability() })
+		buildActionButtons({ slot, registration, availability: availability() }).filter(
+			(action) => action.isCancel === true || !registrationClosedByPriority(priority)
+		)
 	);
 
 	const actionCount = $derived(() =>
@@ -211,8 +216,11 @@
 			await registerToSlot(getClient(), slot.slot_id, confirmMode === 'remote', toExcuse);
 			await refreshRegistration();
 			onRegistrationChange?.();
-		} catch {
-			participantsError = "Impossible de finaliser l'inscription.";
+		} catch (error) {
+			participantsError = registrationErrorMessage(error);
+			// DVB24 : la session est devenue réservée entre-temps ; relire la
+			// priorité affiche l'encadré et retire le bouton d'inscription.
+			await refreshRegistration();
 		} finally {
 			confirmLoading = false;
 			closeConfirmation();
@@ -440,9 +448,7 @@
 
 					{#if notice}
 						<div class="border-waiting/40 bg-waiting/10 rounded-2xl border p-4 text-sm">
-							<p class="text-light-blue m-0 font-semibold">
-								Session prioritaire : {notice.groups}
-							</p>
+							<p class="text-light-blue m-0 font-semibold">{notice.title}</p>
 							<p class="text-light-blue/80 m-0 mt-1">{notice.message}</p>
 						</div>
 					{/if}
