@@ -6,6 +6,8 @@ export interface AvailabilityMode {
 	label: string;
 	remaining: number;
 	isFull: boolean;
+	/** formation#47 — le reste est commun aux deux modalités. */
+	shared: boolean;
 }
 
 export interface ActionButton {
@@ -22,6 +24,12 @@ export interface SlotLike {
 	on_site_remaining?: number | null;
 	remote_seats?: number | null;
 	remote_remaining?: number | null;
+	/**
+	 * formation#47 — places communes aux deux modalités, et leur reste. Renseignées,
+	 * les places par modalité sont nulles et les deux modalités sont proposées.
+	 */
+	shared_seats?: number | null;
+	shared_remaining?: number | null;
 	cardStatus?: string | null;
 }
 
@@ -59,24 +67,32 @@ export function buildAvailability(slot: SlotLike | null): AvailabilityMode[] {
 		return [];
 	}
 	const modes: AvailabilityMode[] = [];
+	// Places communes : un même reste pour les deux modalités. Places séparées : une
+	// modalité nulle n'est pas proposée, à zéro elle est complète.
+	const sharedRemaining = resolveRemaining(slot.shared_seats, slot.shared_remaining);
+	const shared = sharedRemaining !== null;
 
-	const onSiteRemaining = resolveRemaining(slot.on_site_seats, slot.on_site_remaining);
+	const onSiteRemaining =
+		sharedRemaining ?? resolveRemaining(slot.on_site_seats, slot.on_site_remaining);
 	if (onSiteRemaining !== null) {
 		modes.push({
 			key: 'on-site',
 			label: 'Présentiel',
 			remaining: onSiteRemaining,
-			isFull: onSiteRemaining <= 0
+			isFull: onSiteRemaining <= 0,
+			shared
 		});
 	}
 
-	const remoteRemaining = resolveRemaining(slot.remote_seats, slot.remote_remaining);
+	const remoteRemaining =
+		sharedRemaining ?? resolveRemaining(slot.remote_seats, slot.remote_remaining);
 	if (remoteRemaining !== null) {
 		modes.push({
 			key: 'remote',
 			label: 'Distanciel',
 			remaining: remoteRemaining,
-			isFull: remoteRemaining <= 0
+			isFull: remoteRemaining <= 0,
+			shared
 		});
 	}
 

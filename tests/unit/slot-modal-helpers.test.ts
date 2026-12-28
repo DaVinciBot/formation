@@ -32,8 +32,8 @@ describe('slot modal helpers', () => {
 		});
 
 		expect(availability).toEqual([
-			{ key: 'on-site', label: 'Présentiel', remaining: 0, isFull: true },
-			{ key: 'remote', label: 'Distanciel', remaining: 2, isFull: false }
+			{ key: 'on-site', label: 'Présentiel', remaining: 0, isFull: true, shared: false },
+			{ key: 'remote', label: 'Distanciel', remaining: 2, isFull: false, shared: false }
 		]);
 	});
 
@@ -83,8 +83,8 @@ describe('slot modal helpers', () => {
 			slot: { start: '2025-01-10T10:00:00.000Z', duration_hours: 2 },
 			registration: null,
 			availability: [
-				{ key: 'on-site', label: 'Présentiel', remaining: 3, isFull: false },
-				{ key: 'remote', label: 'Distanciel', remaining: 0, isFull: true }
+				{ key: 'on-site', label: 'Présentiel', remaining: 3, isFull: false, shared: false },
+				{ key: 'remote', label: 'Distanciel', remaining: 0, isFull: true, shared: false }
 			]
 		});
 
@@ -96,5 +96,34 @@ describe('slot modal helpers', () => {
 				variant: 'secondary'
 			}
 		]);
+	});
+});
+
+describe('places communes (formation#47)', () => {
+	it("ouvre les deux listes d'attente ensemble quand le total est atteint", () => {
+		const availability = buildAvailability({
+			start: '2026-11-20T14:00:00Z',
+			duration_hours: 2,
+			on_site_seats: null,
+			remote_seats: null,
+			shared_seats: 5,
+			shared_remaining: 0
+		});
+		expect(availability.map((mode) => [mode.key, mode.isFull])).toEqual([
+			['on-site', true],
+			['remote', true]
+		]);
+	});
+
+	it("distingue une modalité non proposée (nulle) d'une modalité complète (zéro)", () => {
+		const availability = buildAvailability({
+			start: '2026-11-20T14:00:00Z',
+			duration_hours: 2,
+			on_site_seats: null,
+			on_site_remaining: null,
+			remote_seats: 5,
+			remote_remaining: 0
+		});
+		expect(availability.map((mode) => [mode.key, mode.isFull])).toEqual([['remote', true]]);
 	});
 });
