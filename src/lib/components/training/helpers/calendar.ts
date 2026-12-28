@@ -8,6 +8,8 @@ export interface CalendarSlotLike {
 	on_site_remaining?: number | null;
 	remote_seats?: number | null;
 	remote_remaining?: number | null;
+	/** formation#47 — places communes : les deux modalités sont proposées. */
+	shared_seats?: number | null;
 }
 
 export function toDateKey(date: Date) {
@@ -65,12 +67,20 @@ export function getCalendarDays(weekStart: Date) {
 	});
 }
 
+/**
+ * Une modalité est proposée dès que sa capacité, ou la capacité commune, est
+ * renseignée : à zéro elle est complète, seule une valeur nulle la ferme.
+ */
+function offersFormat(...capacities: (number | null | undefined)[]) {
+	return capacities.some((capacity) => capacity !== null && capacity !== undefined);
+}
+
 export function isInPersonSlot(slot: CalendarSlotLike) {
-	return (slot.on_site_seats ?? 0) > 0 || (slot.on_site_remaining ?? 0) > 0;
+	return offersFormat(slot.shared_seats, slot.on_site_seats, slot.on_site_remaining);
 }
 
 export function isOnlineSlot(slot: CalendarSlotLike) {
-	return (slot.remote_seats ?? 0) > 0 || (slot.remote_remaining ?? 0) > 0;
+	return offersFormat(slot.shared_seats, slot.remote_seats, slot.remote_remaining);
 }
 
 export function filterSlotsByFormat<T extends CalendarSlotLike>(
