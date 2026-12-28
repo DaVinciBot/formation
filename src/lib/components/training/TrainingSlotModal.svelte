@@ -4,7 +4,6 @@
 	import {
 		buildActionButtons,
 		buildAvailability,
-		remainingLabel,
 		formatDate,
 		formatTimeRange,
 		hasContent,
@@ -412,7 +411,8 @@
 												</p>
 											{:else}
 												<p class="text-light-blue m-0 text-sm font-semibold">
-													{remainingLabel(mode)}
+													{mode.remaining}
+													{mode.remaining > 1 ? 'places restantes' : 'place restante'}
 												</p>
 											{/if}
 										</div>

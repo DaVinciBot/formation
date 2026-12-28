@@ -99,15 +99,6 @@ export function buildAvailability(slot: SlotLike | null): AvailabilityMode[] {
 	return modes;
 }
 
-/**
- * Libellé du reste disponible : « 3 places restantes », ou, en places communes,
- * « 3 places restantes, sur site ou à distance » (formation#47).
- */
-export function remainingLabel(mode: AvailabilityMode): string {
-	const base = `${String(mode.remaining)} ${mode.remaining > 1 ? 'places restantes' : 'place restante'}`;
-	return mode.shared ? `${base}, sur site ou à distance` : base;
-}
-
 export function isRegistrationMode(
 	registration: RegistrationSummary | null,
 	modeKey: AvailabilityMode['key']

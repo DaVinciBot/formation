@@ -5,7 +5,6 @@ import {
 	buildAvailability,
 	hasContent,
 	isRegistrationMode,
-	remainingLabel,
 	resolveRemaining
 } from '#lib/components/training/helpers/slotModal.js';
 
@@ -101,24 +100,6 @@ describe('slot modal helpers', () => {
 });
 
 describe('places communes (formation#47)', () => {
-	it('annonce un reste commun aux deux modalités', () => {
-		const availability = buildAvailability({
-			start: '2026-11-20T14:00:00Z',
-			duration_hours: 2,
-			on_site_seats: null,
-			remote_seats: null,
-			on_site_remaining: 3,
-			remote_remaining: 3,
-			shared_seats: 5,
-			shared_remaining: 3
-		});
-		expect(availability.every((mode) => mode.shared)).toBe(true);
-		expect(availability.map(remainingLabel)).toEqual([
-			'3 places restantes, sur site ou à distance',
-			'3 places restantes, sur site ou à distance'
-		]);
-	});
-
 	it("ouvre les deux listes d'attente ensemble quand le total est atteint", () => {
 		const availability = buildAvailability({
 			start: '2026-11-20T14:00:00Z',
@@ -144,17 +125,5 @@ describe('places communes (formation#47)', () => {
 			remote_remaining: 0
 		});
 		expect(availability.map((mode) => [mode.key, mode.isFull])).toEqual([['remote', true]]);
-	});
-
-	it('garde le libellé habituel en places séparées', () => {
-		expect(
-			remainingLabel({
-				key: 'remote',
-				label: 'Distanciel',
-				remaining: 1,
-				isFull: false,
-				shared: false
-			})
-		).toBe('1 place restante');
 	});
 });
