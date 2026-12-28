@@ -119,7 +119,7 @@ describe('places communes (formation#47)', () => {
 		]);
 	});
 
-	it('ouvre les deux listes d’attente ensemble quand le total est atteint', () => {
+	it("ouvre les deux listes d'attente ensemble quand le total est atteint", () => {
 		const availability = buildAvailability({
 			start: '2026-11-20T14:00:00Z',
 			duration_hours: 2,
@@ -134,7 +134,7 @@ describe('places communes (formation#47)', () => {
 		]);
 	});
 
-	it('distingue une modalité non proposée (nulle) d’une modalité complète (zéro)', () => {
+	it("distingue une modalité non proposée (nulle) d'une modalité complète (zéro)", () => {
 		const availability = buildAvailability({
 			start: '2026-11-20T14:00:00Z',
 			duration_hours: 2,
