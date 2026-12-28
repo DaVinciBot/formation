@@ -105,8 +105,8 @@ describe('places communes (formation#47)', () => {
 		const availability = buildAvailability({
 			start: '2026-11-20T14:00:00Z',
 			duration_hours: 2,
-			on_site_seats: 5,
-			remote_seats: 5,
+			on_site_seats: null,
+			remote_seats: null,
 			on_site_remaining: 3,
 			remote_remaining: 3,
 			shared_seats: 5,
@@ -117,6 +117,33 @@ describe('places communes (formation#47)', () => {
 			'3 places restantes, sur site ou à distance',
 			'3 places restantes, sur site ou à distance'
 		]);
+	});
+
+	it('ouvre les deux listes d’attente ensemble quand le total est atteint', () => {
+		const availability = buildAvailability({
+			start: '2026-11-20T14:00:00Z',
+			duration_hours: 2,
+			on_site_seats: null,
+			remote_seats: null,
+			shared_seats: 5,
+			shared_remaining: 0
+		});
+		expect(availability.map((mode) => [mode.key, mode.isFull])).toEqual([
+			['on-site', true],
+			['remote', true]
+		]);
+	});
+
+	it('distingue une modalité non proposée (nulle) d’une modalité complète (zéro)', () => {
+		const availability = buildAvailability({
+			start: '2026-11-20T14:00:00Z',
+			duration_hours: 2,
+			on_site_seats: null,
+			on_site_remaining: null,
+			remote_seats: 5,
+			remote_remaining: 0
+		});
+		expect(availability.map((mode) => [mode.key, mode.isFull])).toEqual([['remote', true]]);
 	});
 
 	it('garde le libellé habituel en places séparées', () => {

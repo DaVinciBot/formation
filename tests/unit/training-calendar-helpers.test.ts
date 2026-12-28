@@ -40,8 +40,16 @@ describe('training calendar helpers', () => {
 	});
 
 	it('format filters identify in-person and online slots', () => {
-		const inPersonSlot = { start: '2025-01-10T10:00:00.000Z', on_site_seats: 5, remote_seats: 0 };
-		const onlineSlot = { start: '2025-01-10T10:00:00.000Z', on_site_seats: 0, remote_remaining: 2 };
+		const inPersonSlot = {
+			start: '2025-01-10T10:00:00.000Z',
+			on_site_seats: 5,
+			remote_seats: null
+		};
+		const onlineSlot = {
+			start: '2025-01-10T10:00:00.000Z',
+			on_site_seats: null,
+			remote_remaining: 2
+		};
 
 		expect(isInPersonSlot(inPersonSlot)).toBe(true);
 		expect(isOnlineSlot(inPersonSlot)).toBe(false);
@@ -54,6 +62,19 @@ describe('training calendar helpers', () => {
 		expect(
 			filterSlotsByFormat([inPersonSlot, onlineSlot], { inPerson: false, online: true })
 		).toEqual([onlineSlot]);
+	});
+
+	it('garde une modalité complète ou sans place, et les deux en places communes', () => {
+		const start = '2025-01-10T10:00:00.000Z';
+		expect(isInPersonSlot({ start, on_site_seats: 0, remote_seats: 5 })).toBe(true);
+		expect(isInPersonSlot({ start, on_site_seats: null, remote_seats: 5 })).toBe(false);
+
+		const shared = { start, on_site_seats: null, remote_seats: null, shared_seats: 5 };
+		const full = { ...shared, on_site_remaining: 0, remote_remaining: 0 };
+		for (const slot of [shared, full]) {
+			expect(isInPersonSlot(slot)).toBe(true);
+			expect(isOnlineSlot(slot)).toBe(true);
+		}
 	});
 
 	it('groupSlotsByDay buckets slots and ignores invalid dates', () => {
