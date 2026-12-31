@@ -22,7 +22,7 @@
 	import TrainingRegistrationPopup from '#lib/components/training/TrainingRegistrationPopup.svelte';
 	import { Badge } from '@davincibot/components';
 	import { Checkbox, CtaButton } from '@davincibot/components';
-	import { EXCUSE_ATTESTATION, EXCUSE_FORWARD_NOTE } from '#lib/excuse.js';
+	import { EXCUSE_ATTESTATION } from '#lib/excuse.js';
 	import { type TrainingSlotListItem, type TrainingSupabaseClient } from '@davincibot/lib';
 	import {
 		cancelRegistration,
@@ -627,7 +627,6 @@
 									<Checkbox className="mt-0.5 size-4 shrink-0" bind:checked={excuseAttested} />
 									<span class="cursor-pointer">{EXCUSE_ATTESTATION}</span>
 								</label>
-								<p class="text-light-blue/70 mt-2 text-xs">{EXCUSE_FORWARD_NOTE}</p>
 								<div class="mt-3 flex justify-end gap-3">
 									<CtaButton
 										disabled={excuseUpdating}
