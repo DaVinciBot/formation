@@ -21,7 +21,8 @@
 	import { OverlayBackdrop } from '@davincibot/components';
 	import TrainingRegistrationPopup from '#lib/components/training/TrainingRegistrationPopup.svelte';
 	import { Badge } from '@davincibot/components';
-	import { CtaButton } from '@davincibot/components';
+	import { Checkbox, CtaButton } from '@davincibot/components';
+	import { EXCUSE_ATTESTATION, EXCUSE_FORWARD_NOTE } from '#lib/excuse.js';
 	import { type TrainingSlotListItem, type TrainingSupabaseClient } from '@davincibot/lib';
 	import {
 		cancelRegistration,
@@ -92,6 +93,9 @@
 	let confirmMode = $state<AvailabilityMode['key'] | null>(null);
 	let confirmLoading = $state(false);
 	let excuseUpdating = $state(false);
+	// cash#138 — demander l'excuse passe par l'attestation ; la retirer, non.
+	let excuseAttesting = $state(false);
+	let excuseAttested = $state(false);
 
 	let supabaseClient: TrainingSupabaseClient | null = null;
 
@@ -101,6 +105,14 @@
 	}
 
 	const isOpen = $derived(() => open && slot !== null);
+
+	// Le panneau d'attestation ne survit pas à la fermeture de la fiche.
+	$effect(() => {
+		if (!isOpen()) {
+			excuseAttesting = false;
+			excuseAttested = false;
+		}
+	});
 	const hasDescription = $derived(() => hasContent(slot?.description));
 	const hasPrerequisites = $derived(() => hasContent(slot?.prerequisites));
 	const hasVideoLink = $derived(
@@ -239,13 +251,29 @@
 		}
 	}
 
-	async function handleExcuseToggle() {
+	function handleExcuseToggle() {
+		if (!registration) {
+			return;
+		}
+		if (registration.to_excuse) {
+			void updateExcuse(false);
+			return;
+		}
+		excuseAttested = false;
+		excuseAttesting = true;
+	}
+
+	function closeExcuseAttestation() {
+		excuseAttesting = false;
+		excuseAttested = false;
+	}
+
+	async function updateExcuse(nextValue: boolean) {
 		if (!slot || !registration) {
 			return;
 		}
 		excuseUpdating = true;
 		try {
-			const nextValue = !registration.to_excuse;
 			await updateMyRegistrationExcuse(getClient(), slot.slot_id, nextValue, currentUserId);
 			await refreshRegistration();
 			onRegistrationChange?.();
@@ -253,6 +281,7 @@
 			participantsError = "Impossible de mettre à jour l'excuse.";
 		} finally {
 			excuseUpdating = false;
+			closeExcuseAttestation();
 		}
 	}
 
@@ -592,7 +621,36 @@
 
 				{#if !isDone() && actionCount() > 0 && slot?.cardStatus !== 'hidden'}
 					<div class="mt-4 grid gap-3 md:grid-cols-2">
-						{#if showExcuseToggle()}
+						{#if showExcuseToggle() && excuseAttesting}
+							<div class="border-light-blue/30 rounded-[10px] border p-3 text-sm md:col-span-2">
+								<label class="flex items-start gap-2.5">
+									<Checkbox className="mt-0.5 size-4 shrink-0" bind:checked={excuseAttested} />
+									<span class="cursor-pointer">{EXCUSE_ATTESTATION}</span>
+								</label>
+								<p class="text-light-blue/70 mt-2 text-xs">{EXCUSE_FORWARD_NOTE}</p>
+								<div class="mt-3 flex justify-end gap-3">
+									<CtaButton
+										disabled={excuseUpdating}
+										fullWidth={false}
+										onclick={closeExcuseAttestation}
+										size="sm"
+										type="button"
+										variant="secondary">Annuler</CtaButton
+									>
+									<CtaButton
+										disabled={!excuseAttested || excuseUpdating}
+										fullWidth={false}
+										onclick={() => {
+											void updateExcuse(true);
+										}}
+										size="sm"
+										type="button"
+										variant="primary"
+										>{excuseUpdating ? 'Mise à jour...' : "Demander l'excuse"}</CtaButton
+									>
+								</div>
+							</div>
+						{:else if showExcuseToggle()}
 							<CtaButton
 								disabled={isRegistrationBusy()}
 								onclick={handleExcuseToggle}
