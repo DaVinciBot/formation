@@ -147,6 +147,7 @@
 	<div class="h-[calc(100vh-10rem)]">
 		<Calendar
 			{canManageTraining}
+			canRequestExcuse={data.canRequestExcuse}
 			{currentUserId}
 			errorMessage={error}
 			initialDate={currentDate}

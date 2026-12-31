@@ -13,9 +13,12 @@ export const load: LayoutServerLoad = async ({ depends, locals, url }) => {
 		redirect(302, buildLoginUrl(url.href), { external: true });
 	}
 
-	const [canReadTraining, canManageTraining] = await Promise.all([
+	const [canReadTraining, canManageTraining, canRequestExcuse] = await Promise.all([
 		hasPermission(supabase, 'training.slot.read'),
-		hasPermission(supabase, 'training.slot.manage')
+		hasPermission(supabase, 'training.slot.manage'),
+		// S'inscrire et demander une excuse sont deux droits distincts : la base
+		// refuse l'excuse sans celui-ci, l'option ne s'affiche donc pas.
+		hasPermission(supabase, 'absences.requests.manage.self')
 	]);
 	const canAccessTraining = canReadTraining || canManageTraining;
 	if (!canAccessTraining) {
@@ -41,6 +44,7 @@ export const load: LayoutServerLoad = async ({ depends, locals, url }) => {
 		userProfile,
 		permissions,
 		canManageTraining,
+		canRequestExcuse,
 		canAccessTraining,
 		isTrainer: (trainerSlotCount ?? 0) > 0
 	};

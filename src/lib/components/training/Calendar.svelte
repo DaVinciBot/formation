@@ -37,6 +37,8 @@
 		onWeekChange?: (weekStart: Date) => void;
 		onRegistrationChange?: () => void;
 		canManageTraining?: boolean;
+		/** `absences.requests.manage.self` : sans lui, pas d'option d'excuse. */
+		canRequestExcuse?: boolean;
 		currentUserId?: string | null;
 		isLoading?: boolean;
 		errorMessage?: string | null;
@@ -51,6 +53,7 @@
 		onWeekChange,
 		onRegistrationChange,
 		canManageTraining = false,
+		canRequestExcuse = false,
 		currentUserId = null,
 		isLoading = false,
 		errorMessage = null,
@@ -605,6 +608,7 @@
 <TrainingSlotModal
 	slot={selectedSlot}
 	{canManageTraining}
+	{canRequestExcuse}
 	{currentUserId}
 	onClose={handleModalClose}
 	{onRegistrationChange}

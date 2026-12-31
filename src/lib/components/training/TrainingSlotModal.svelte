@@ -66,6 +66,8 @@
 		onClose?: () => void;
 		onRegistrationChange?: () => void;
 		canManageTraining?: boolean;
+		/** `absences.requests.manage.self` : sans lui, pas d'option d'excuse. */
+		canRequestExcuse?: boolean;
 		currentUserId?: string | null;
 	}
 
@@ -77,6 +79,7 @@
 		onClose = noop,
 		onRegistrationChange,
 		canManageTraining = false,
+		canRequestExcuse = false,
 		currentUserId = null
 	}: Props = $props();
 
@@ -129,7 +132,14 @@
 	const badgeText = $derived(() =>
 		isWaitlisted() ? "Liste d'attente" : registration ? 'Inscrit·e' : ''
 	);
-	const showExcuseToggle = $derived(() => slot?.excusable && registration?.status === 'registered');
+	// Sans le droit de demander une excuse, le bouton ne sert plus qu'à retirer
+	// une excuse cochée auparavant.
+	const showExcuseToggle = $derived(
+		() =>
+			slot?.excusable &&
+			registration?.status === 'registered' &&
+			(canRequestExcuse || registration.to_excuse)
+	);
 	const excuseToggleLabel = $derived(() =>
 		registration?.to_excuse ? "Je n'ai plus besoin d'excuse" : "J'ai besoin d'une excuse"
 	);
@@ -686,7 +696,7 @@
 	onCancel={closeConfirmation}
 	onConfirm={handleConfirmRegistration}
 	open={confirmOpen}
-	showExcuse={slot?.excusable ?? true}
+	showExcuse={canRequestExcuse && (slot?.excusable ?? true)}
 	trainingName={slot?.name ?? 'Titre'}
 />
 
