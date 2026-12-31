@@ -8,4 +8,4 @@ export const EXCUSE_ATTESTATION =
 
 /** Ce que devient la demande, affiché sous l'attestation. */
 export const EXCUSE_FORWARD_NOTE =
-	"À la fin de la session, si tu y étais bien inscrit·e, la demande d'excuse est transmise au Secrétaire. Tu la suis sur cash, dans « Demandes d'excuse ».";
+	"À la fin de la session, si tu y étais bien inscrit·e, la demande d'excuse est transmise au Secrétaire. Tu la suis dans la section « Demandes d'excuse » de l'espace membre.";
