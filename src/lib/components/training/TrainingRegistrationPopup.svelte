@@ -2,6 +2,7 @@
 	import { OverlayBackdrop } from '@davincibot/components';
 	import { Checkbox } from '@davincibot/components';
 	import { CtaButton } from '@davincibot/components';
+	import { EXCUSE_ATTESTATION, EXCUSE_FORWARD_NOTE } from '#lib/excuse.js';
 
 	interface Props {
 		open?: boolean;
@@ -27,15 +28,23 @@
 	}: Props = $props();
 
 	let toExcuse = $state(false);
+	let attested = $state(false);
+
+	// Une excuse n'est demandée qu'avec l'attestation cochée (cash#138).
+	const missingAttestation = $derived(showExcuse && toExcuse && !attested);
 
 	$effect(() => {
 		if (!open) {
 			toExcuse = false;
+			attested = false;
 		}
 	});
 
 	function handleConfirm() {
-		onConfirm(toExcuse);
+		if (missingAttestation) {
+			return;
+		}
+		onConfirm(showExcuse && toExcuse);
 	}
 </script>
 
@@ -57,6 +66,13 @@
 					<Checkbox className="size-4" bind:checked={toExcuse} />
 					<span class="cursor-pointer">J'ai besoin de me faire excuser</span>
 				</label>
+				{#if toExcuse}
+					<label class="text-light-blue mt-3 ml-6 flex items-start gap-2.5 text-sm sm:gap-3">
+						<Checkbox className="mt-0.5 size-4 shrink-0" bind:checked={attested} />
+						<span class="cursor-pointer">{EXCUSE_ATTESTATION}</span>
+					</label>
+					<p class="text-light-blue/70 mt-2 ml-6 text-xs">{EXCUSE_FORWARD_NOTE}</p>
+				{/if}
 			{/if}
 			<div class="mt-5 flex flex-row justify-end gap-3">
 				<CtaButton
@@ -67,7 +83,7 @@
 					variant="secondary">Annuler</CtaButton
 				>
 				<CtaButton
-					disabled={confirmDisabled}
+					disabled={confirmDisabled || missingAttestation}
 					fullWidth={false}
 					onclick={handleConfirm}
 					size="sm"
